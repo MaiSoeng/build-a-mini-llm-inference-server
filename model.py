@@ -16,3 +16,9 @@ def stable_softmax(logits):
     
     pass
 
+# Step 2 - apply_temperature
+def apply_temperature(logits, temperature):
+    # TODO: scale logits by 1 / temperature; if temperature <= 0, return logits unchanged (greedy).
+    return (logits if temperature <= 0 else (logits / temperature))
+    pass
+
