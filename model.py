@@ -22,3 +22,17 @@ def apply_temperature(logits, temperature):
     return (logits if temperature <= 0 else (logits / temperature))
     pass
 
+# Step 3 - top_k_filter
+import numpy as np
+
+def top_k_filter(logits, k):
+    """Mask logits outside the top-k per row to -inf."""
+    # TODO: keep only the k largest logits along the last axis, set the rest to -inf
+    if k >= logits.shape[-1]:
+        return logits
+    
+    threshold = np.partition(logits, -k, axis=-1)[..., -k, None]
+    top_k_logits = np.where(logits >= threshold, logits, -np.inf)
+    return top_k_logits
+    pass
+
