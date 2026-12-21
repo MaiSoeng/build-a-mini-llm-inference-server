@@ -36,3 +36,28 @@ def top_k_filter(logits, k):
     return top_k_logits
     pass
 
+# Step 4 - top_p_filter
+def top_p_filter(logits, p):
+    # TODO: keep smallest set of tokens whose cumulative prob >= p, mask the rest to -inf.
+    probs = stable_softmax(logits)
+    sort_idx = np.argsort(-probs, axis=-1)
+    sorted_probs = np.take_along_axis(probs, sort_idx, axis=-1)
+    cumsum_probs = np.cumsum(sorted_probs, axis=-1)
+    
+    # create mask
+    mask = np.zeros_like(logits, dtype=bool)
+    # keep the first token
+    # there is no token after the next token
+    mask[..., 1:] = cumsum_probs[..., :-1] >= p
+    original_mask = np.zeros_like(logits)
+    np.put_along_axis(original_mask, sort_idx, mask, axis=-1)
+    
+    return np.where(original_mask, -np.inf, logits)
+    pass
+
+# Step 5 - sample_from_probs
+def sample_from_probs(probs, rng):
+    # TODO: draw a single token id from the categorical distribution probs using rng
+    return int(rng.choice(len(probs), p=probs)) 
+    pass
+
