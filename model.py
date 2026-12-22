@@ -68,3 +68,21 @@ def greedy_select(logits):
     return max_idx
     pass
 
+# Step 7 - build_vocab
+def build_vocab(corpus, special_tokens):
+    # TODO: build a character-level vocab; specials get the lowest ids, then sorted unique chars.
+    result = set()
+    for c in corpus:
+        result.update(c)
+    
+    tokens = list(special_tokens) + sorted(result)
+
+    # use enumerate to build the dict
+    vocab = {tok: i for i, tok in enumerate(tokens)}
+
+    return {
+        'token_to_id': vocab,
+        'id_to_token': tokens
+    }
+    pass
+
