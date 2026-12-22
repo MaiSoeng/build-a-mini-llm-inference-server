@@ -150,3 +150,20 @@ def init_kv_cache(max_seq_len, d_model):
     }
     pass
 
+# Step 13 - append_kv
+import numpy as np
+
+def append_kv(cache, k_new, v_new):
+    # TODO: write k_new and v_new into the cache starting at cache['length'] and bump length.
+    # shape k_new, v_new: (t, d_model)
+    length = cache['length']
+    t = k_new.shape[0]
+
+    # advance by t
+    cache['K'][length:length+t] = k_new
+    cache['V'][length:length+t] = v_new
+    cache['length'] = length + t
+
+    return cache
+    pass
+
