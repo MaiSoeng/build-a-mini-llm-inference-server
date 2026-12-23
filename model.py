@@ -218,6 +218,7 @@ def model_decode_step(token_id, cache, params):
     k_new = linear_projection(token_embedding, params['Wk'], bias=None)
     v_new = linear_projection(token_embedding, params['Wv'], bias=None)
 
+    # new cache is the newly calculated k, v, need to append to the history k, v
     new_cache = append_kv(cache, k_new, v_new)
     length = cache['length']
     k_all = cache['K'][0:length]
