@@ -209,3 +209,24 @@ def model_prefill(token_ids, params):
     return final_logits, cache
     pass
 
+# Step 16 - model_decode_step
+def model_decode_step(token_id, cache, params):
+    """Advance generation by one token using the existing KV cache."""
+    # TODO: advance generation by one token using the existing KV cache and return next-token logits
+    token_embedding = embed_tokens([token_id], params['embedding'])
+    q_new = linear_projection(token_embedding, params['Wq'], bias=None)
+    k_new = linear_projection(token_embedding, params['Wk'], bias=None)
+    v_new = linear_projection(token_embedding, params['Wv'], bias=None)
+
+    new_cache = append_kv(cache, k_new, v_new)
+    length = cache['length']
+    k_all = cache['K'][0:length]
+    v_all = cache['V'][0:length]
+
+    new_attn = causal_attention(q_new, k_all, v_all, is_causal=True)
+    project_attn = linear_projection(new_attn, params['Wo'], bias=None)
+    new_logits = linear_projection(project_attn[-1], params['W_out'], bias=None)
+
+    return new_logits, new_cache
+    pass
+
