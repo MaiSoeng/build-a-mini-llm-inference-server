@@ -183,11 +183,9 @@ def causal_attention(q, k, v, is_causal=True):
         mask = np.ones((Tq, Tk)) * -np.inf
         offset = 1 + (Tk - Tq)
         mask = np.triu(mask, k=offset)
+        qk = qk + mask
         
-        return stable_softmax(qk + mask) @ v
-    
-    else:
-        return stable_softmax(qk) @ v
+    return stable_softmax(qk) @ v
 
     pass
 
