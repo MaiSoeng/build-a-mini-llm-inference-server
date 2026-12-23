@@ -189,3 +189,23 @@ def causal_attention(q, k, v, is_causal=True):
 
     pass
 
+# Step 15 - model_prefill
+def model_prefill(token_ids, params):
+    # TODO: embed tokens, project Q/K/V, fill the KV cache, run causal attention, return last-position logits.
+    token_embedding = embed_tokens(token_ids, params['embedding'])
+    q = linear_projection(token_embedding, params['Wq'], bias=None)
+    k = linear_projection(token_embedding, params['Wk'], bias=None)
+    v = linear_projection(token_embedding, params['Wv'], bias=None)
+
+    max_seq_len = params['max_seq_len']
+    D = q.shape[-1]
+    cache = init_kv_cache(max_seq_len, D)
+    cache_append = append_kv(cache, k, v)
+
+    causal_attn = causal_attention(q, k, v, is_causal=True)
+    project_attn = linear_projection(causal_attn, params['Wo'], bias=None)
+    final_logits = linear_projection(project_attn[-1], params['W_out'], bias=None)
+
+    return final_logits, cache
+    pass
+
