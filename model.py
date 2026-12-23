@@ -167,3 +167,27 @@ def append_kv(cache, k_new, v_new):
     return cache
     pass
 
+# Step 14 - causal_attention
+import numpy as np
+
+def causal_attention(q, k, v, is_causal=True):
+    # TODO: scaled dot-product attention with optional causal mask, returns (Tq, D)
+    # q: (Tq, D), k: (Tk, D)
+    # attn: (Tq, D)
+    Tq, D = q.shape
+    Tk = k.shape[0]
+    qk = (q @ k.T) / np.sqrt(D)
+    
+    if is_causal is True:
+        # mask: (Tq, Tk)
+        mask = np.ones((Tq, Tk)) * -np.inf
+        offset = 1 + (Tk - Tq)
+        mask = np.triu(mask, k=offset)
+        
+        return stable_softmax(qk + mask) @ v
+    
+    else:
+        return stable_softmax(qk) @ v
+
+    pass
+
