@@ -231,3 +231,10 @@ def model_decode_step(token_id, cache, params):
     return new_logits, new_cache
     pass
 
+# Step 17 - blocks_needed
+def blocks_needed(num_tokens, block_size):
+    # TODO: return the number of fixed-size blocks needed to store num_tokens tokens.
+    block = int((num_tokens + block_size - 1) // block_size)
+    return 0 if num_tokens == 0 else block 
+    pass
+
