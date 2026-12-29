@@ -351,3 +351,30 @@ def gather_kv_from_blocks(allocator, seq_id):
     
     pass
 
+# Step 23 - paged_attention_step
+def paged_attention_step(q, allocator, seq_id):
+    # TODO: gather K, V for seq_id from the paged allocator and run causal attention with q
+    # gather K, V
+    k_new, v_new = gather_kv_from_blocks(allocator, seq_id)
+    attn = causal_attention(q, k_new, v_new)
+    return attn
+    pass
+
+# Step 24 - free_sequence_blocks
+def free_sequence_blocks(allocator, seq_id):
+    # TODO: release all blocks owned by seq_id and remove its entry from seq_tables.
+    # get the physical ids
+    if seq_id not in allocator['seq_tables']:
+        return None
+    
+    block_ids = allocator['seq_tables'][seq_id]
+
+    for bid in block_ids.copy():
+        free_block(allocator, bid)
+    
+    # remove the sequence from the block table
+    allocator['seq_tables'].pop(seq_id, None)
+    return None
+
+    pass
+
