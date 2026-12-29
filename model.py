@@ -273,3 +273,81 @@ def free_block(allocator, block_id):
     return allocator['free_list'].append(block_id)
     pass
 
+# Step 21 - append_to_paged_cache
+def append_to_paged_cache(allocator, seq_id, k_new, v_new):
+    """Write t new K/V rows into the sequence's paged blocks, allocating as needed."""
+    # TODO: append k_new/v_new (t, d_model) rows into seq_id's paged blocks, growing the block table when needed.
+    if 'seq_lengths' not in allocator:
+        allocator['seq_lengths'] = {}
+    if seq_id in allocator['seq_lengths']:
+        L = allocator['seq_lengths'].get(seq_id, 0)
+    else:
+        allocator['seq_lengths'][seq_id] = 0
+        L = 0
+    
+    # compute new length and blocks needed
+    t, d_model = k_new.shape
+    block_size = allocator['block_size']
+    L_new = L + t
+    need_blocks = blocks_needed(L_new, block_size)
+
+    # if there is enough blocks to store k_new and v_new
+    # recursion method
+    '''
+    if len(allocator['seq_tables'].get(seq_id, [])) < need_blocks:
+        allocate_block(allocator, seq_id)
+        return append_to_paged_cache(allocator, seq_id, k_new, v_new) 
+    '''
+    while len(allocator['seq_tables'].get(seq_id, [])) < need_blocks:
+        allocate_block(allocator, seq_id)
+
+    K_blocks = allocator['K_blocks']
+    V_blocks = allocator['V_blocks']
+
+    for i in range(t):
+        # the position of the new token
+        pos = L + i
+        # logic block
+        b = pos // block_size
+        # the position index in the block
+        pi = pos % block_size
+        # find the physical block id based on the logical block id
+        phy_block = allocator['seq_tables'][seq_id][b] 
+        # append the k_new and v_new 
+        K_blocks[phy_block, pi] = k_new[i]
+        V_blocks[phy_block, pi] = v_new[i]
+        
+    # after the loop, pos = L + t
+    allocator['seq_lengths'][seq_id] = L + t
+
+    return allocator
+    pass
+
+# Step 22 - gather_kv_from_blocks
+def gather_kv_from_blocks(allocator, seq_id):
+    # TODO: reconstruct contiguous (length, d_model) K and V from the sequence's paged blocks.
+    # read physical block IDs
+    table = allocator['seq_tables'][seq_id]
+    # read sequence length (how many tokens in the seq_id)
+    length = allocator['seq_lengths'][seq_id]
+    # block size
+    B = allocator['block_size']
+    d_model = allocator['d_model']
+
+    # preallocate k and v
+    K = np.zeros((length, d_model), dtype=np.float32)
+    V = np.zeros((length, d_model), dtype=np.float32)
+    K_blocks = allocator['K_blocks']
+    V_blocks = allocator['V_blocks']
+
+    # loop over the physical blocks to find k, v
+    for i, bid in enumerate(table):
+        # slice size
+        n = min((i+1)*B, length) - i*B
+        K[i*B:min((i+1)*B, length)] = K_blocks[bid, :n]
+        V[i*B:min((i+1)*B, length)] = V_blocks[bid, :n]
+
+    return K, V
+    
+    pass
+
