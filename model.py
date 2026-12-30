@@ -403,3 +403,35 @@ def make_request(request_id, prompt_token_ids, max_new_tokens, sampling_params):
     }
     pass
 
+# Step 27 - init_sequence_state
+def init_sequence_state(request, params):
+    # TODO: Initialize per-sequence state by running prefill and storing cache/logits.
+    token_ids = request['prompt_token_ids']
+    logits, cache = model_prefill(token_ids, params)
+    return {
+        'request_id': request['request_id'],
+        'request': request,
+        'prompt_token_ids': request['prompt_token_ids'],
+        'generated': [],
+        'cache': cache,
+        'last_logits': logits,
+        'done': False,
+        'sampling_params': request['sampling_params'],
+        'max_new_tokens': request['max_new_tokens']
+    }
+    pass
+
+# Step 28 - sequence_decode_step
+def sequence_decode_step(state, params, rng):
+    # TODO: sample next token from state['last_logits'], advance cache via model_decode_step, append token.
+    # poll out the parameters
+    sp = state['sp']
+    greedy = sp['greedy']
+    temperature = sp['temperature']
+    top_k = sp['top_k']
+    top_p = sp['top_p']
+
+    softmax = stable_softmax(state['last_logits'])
+
+    pass
+
